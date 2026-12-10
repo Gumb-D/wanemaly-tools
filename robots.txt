@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://gumb-d.github.io/wanemaly-tools/sitemap.xml

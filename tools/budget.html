@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monthly budget calculator — in your browser</title>
+<meta name="description" content="Enter income and expenses by category, see what is left and how far off budget each category is. Runs locally.">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="tool">
+  <p class="back"><a href="../index.html">Back to all tools</a></p>
+  <h1>Monthly budget calculator</h1>
+  <p class="cta"><a href="https://wanemaly.gumroad.com/l/ejbcsq" rel="noopener">Get the free KPI report template (Excel, pay what you want, <h1>Monthly budget calculator</h1> is fine)</a></p>
+  <p class="hint">Nothing is uploaded. Nothing is saved — reload and it is gone.</p>
+
+  <label class="field" for="income">Monthly income after tax</label>
+  <input type="number" id="income" min="0" step="0.01" value="6000">
+
+  <label class="field">Expenses</label>
+  <p class="hint">One row per category. Budget is what you planned; actual is what you spent.</p>
+  <textarea id="rows" spellcheck="false" style="min-height:200px" placeholder="Category,Budget,Actual">Housing,1800,1800
+Food,900,1040
+Transport,450,380
+Utilities,300,265
+Savings transfer,600,600</textarea>
+
+  <div class="row">
+    <button id="run">Calculate</button>
+    <button id="download" class="secondary">Download as CSV</button>
+  </div>
+
+  <p id="error" class="err"></p>
+
+  <div class="out">
+    <div class="stats" id="stats"></div>
+    <h2>By category</h2>
+    <pre id="table">Calculate to see the table.</pre>
+  </div>
+
+  <p class="hint">Savings transfers are counted as an outgoing line, not as spending against a budget — the same convention the paid tracker uses, so the totals line up.</p>
+
+  <div class="promo">
+    <h2>Want this to run for all twelve months?</h2>
+    <p>The monthly budget tracker has 12 months of rows, per-category totals, a running savings figure and a status that flags the months drifting off plan — all formulas, no macros, works in Excel and Google Sheets.</p>
+    <a href="https://wanemaly.gumroad.com/l/olfot" rel="noopener">Monthly budget tracker — $12</a>
+  </div>
+</div>
+<script src="../assets/tool.js"></script>
+<script>
+var parseDelimited = Toolkit.parseDelimited, toCsv = Toolkit.toCsv, el = Toolkit.el, download = Toolkit.download;
+let outRows = [];
+
+function money(n) {
+  const v = Number(n) || 0;
+  return v.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function run() {
+  el("error").textContent = "";
+  const income = Number(el("income").value) || 0;
+  const raw = el("rows").value.trim();
+  if (!raw) { el("error").textContent = "Add at least one expense row."; return; }
+
+  const rows = parseDelimited(raw, ",");
+  const body = rows[0] && /categ/i.test(rows[0][0]) ? rows.slice(1) : rows;
+  if (!body.length) { el("error").textContent = "No category rows found."; return; }
+
+  let budgetSum = 0, actualSum = 0, savings = 0;
+  const out = [["Category", "Budget", "Actual", "Difference", "Used %", "Status"]];
+  const lines = [];
+
+  body.forEach(r => {
+    const name = (r[0] || "").trim();
+    if (!name) return;
+    const budget = Number(String(r[1] || "0").replace(/[^0-9.\-]/g, "")) || 0;
+    const actual = Number(String(r[2] || "0").replace(/[^0-9.\-]/g, "")) || 0;
+    const isSavings = /saving/i.test(name);
+    const diff = budget - actual;
+    const used = budget > 0 ? (actual / budget) * 100 : null;
+    const status = isSavings ? "transfer" : (used == null ? "—" : used > 100 ? "Over" : used >= 90 ? "Watch" : "On track");
+    out.push([name, budget.toFixed(2), actual.toFixed(2), diff.toFixed(2), used == null ? "" : used.toFixed(1), status]);
+    if (isSavings) savings += actual; else { budgetSum += budget; actualSum += actual; }
+    lines.push(name.padEnd(20) + money(budget).padStart(11) + money(actual).padStart(12) + money(diff).padStart(12) + (used == null ? "        —" : (used.toFixed(1) + "%").padStart(9)) + "   " + status);
+  });
+
+  const left = income - actualSum - savings;
+  const usedPct = budgetSum > 0 ? (actualSum / budgetSum) * 100 : null;
+  out.push([]);
+  out.push(["Total budget (excl. savings)", budgetSum.toFixed(2), "", "", usedPct == null ? "" : usedPct.toFixed(1), ""]);
+  out.push(["Total spent", "", actualSum.toFixed(2), "", "", ""]);
+  out.push(["Savings transfer", "", savings.toFixed(2), "", "", ""]);
+  out.push(["Left over", "", left.toFixed(2), "", "", left < 0 ? "Over income" : "Within income"]);
+  outRows = out;
+
+  el("stats").innerHTML =
+    '<div class="stat"><b>' + money(income) + '</b><span>income</span></div>' +
+    '<div class="stat"><b>' + money(actualSum) + '</b><span>spent</span></div>' +
+    '<div class="stat"><b>' + money(savings) + '</b><span>to savings</span></div>' +
+    '<div class="stat"><b>' + money(left) + '</b><span>left over</span></div>' +
+    '<div class="stat"><b>' + (usedPct == null ? "—" : usedPct.toFixed(1) + "%") + '</b><span>of budget used</span></div>';
+
+  el("table").textContent = "Category".padEnd(20) + "Budget".padStart(11) + "Actual".padStart(12) + "Difference".padStart(12) + "Used".padStart(9) + "   Status\n"
+    + "-".repeat(78) + "\n" + lines.join("\n")
+    + "\n\n" + "Total budget (excl. savings)".padEnd(32) + money(budgetSum).padStart(11)
+    + "\n" + "Total spent".padEnd(32) + money(actualSum).padStart(11)
+    + "\n" + "Savings transfer".padEnd(32) + money(savings).padStart(11)
+    + "\n" + "Left over".padEnd(32) + money(left).padStart(11) + (left < 0 ? "   OVER INCOME" : "");
+}
+
+el("run").addEventListener("click", run);
+el("download").addEventListener("click", () => {
+  if (!outRows.length) { el("error").textContent = "Calculate first."; return; }
+  download("budget.csv", toCsv(outRows, ","), "text/csv;charset=utf-8");
+});
+run();
+</script>
+</body>
+</html>

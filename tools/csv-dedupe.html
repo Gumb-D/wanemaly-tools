@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSV duplicate remover — in your browser</title>
+<meta name="description" content="Remove duplicate CSV rows by the columns you choose. Runs locally, nothing is uploaded.">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="tool">
+  <p class="back"><a href="../index.html">Back to all tools</a></p>
+  <h1>CSV duplicate remover</h1>
+  <p class="cta"><a href="https://wanemaly.gumroad.com/l/ejbcsq" rel="noopener">Get the free KPI report template (Excel, pay what you want, <h1>CSV duplicate remover</h1> is fine)</a></p>
+  <p class="hint">Nothing is uploaded. The file is read by this page and stays on your device.</p>
+
+  <label class="field" for="delim">Delimiter</label>
+  <select id="delim">
+    <option value=",">Comma ( , )</option>
+    <option value=";">Semicolon ( ; )</option>
+    <option value="&#9;">Tab</option>
+    <option value="auto">Detect automatically</option>
+  </select>
+
+  <label class="field" for="input">Paste your CSV, or open a file</label>
+  <textarea id="input" spellcheck="false" placeholder="name,email,city&#10;A, a@example.com, KL&#10;B, b@example.com, PJ&#10;A, a@example.com, KL"></textarea>
+  <div class="row">
+    <div><label class="field" for="file" style="margin-top:0">Open a .csv file</label><input type="file" id="file" accept=".csv,text/csv,text/plain"></div>
+  </div>
+
+  <div class="row">
+    <div>
+      <label class="field" for="key" style="margin-top:0">Columns that make a row unique</label>
+      <select id="key"><option value="all">All columns</option></select>
+      <p class="hint">Choose one column to keep only the first row per value, or all columns to drop exact duplicates.</p>
+    </div>
+    <div>
+      <label class="field" for="case" style="margin-top:0">Compare</label>
+      <select id="case">
+        <option value="exact">Exactly as written (A ≠ a)</option>
+        <option value="ignore">Ignore case and spaces (A = a)</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="row">
+    <button id="run">Remove duplicates</button>
+    <button id="downloadKept" class="secondary">Download kept rows</button>
+    <button id="downloadRemoved" class="secondary">Download removed rows</button>
+  </div>
+
+  <p id="error" class="err"></p>
+
+  <div class="out">
+    <div class="stats" id="stats"></div>
+    <h2>Kept rows</h2>
+    <pre id="kept">Run it to see the result.</pre>
+    <h2 style="margin-top:18px">Removed rows (with the row number they came from)</h2>
+    <pre id="removed">—</pre>
+  </div>
+
+  <div class="promo">
+    <h2>Need this as a repeatable job, with an audit trail?</h2>
+    <p>This page does the one-off clean. The audit template records every edit line by line — source row, rule, original value, cleaned value — so you can show someone what changed.</p>
+    <a href="https://wanemaly.gumroad.com/l/bjqqn" rel="noopener">Data cleaning audit template — $12</a>
+  </div>
+</div>
+<script src="../assets/tool.js"></script>
+<script>
+var parseDelimited = Toolkit.parseDelimited, guessDelimiter = Toolkit.guessDelimiter, toCsv = Toolkit.toCsv, el = Toolkit.el, download = Toolkit.download;
+
+let keptRows = [];
+let removedRows = [];
+let header = [];
+let delimUsed = ",";
+
+function currentDelimiter(text) {
+  const v = el("delim").value;
+  return v === "auto" ? guessDelimiter(text) : v;
+}
+
+function buildKeyOptions(cols) {
+  const key = el("key");
+  key.innerHTML = "";
+  const all = document.createElement("option");
+  all.value = "all"; all.textContent = "All columns (drop exact duplicates)";
+  key.appendChild(all);
+  cols.forEach((c, i) => {
+    const o = document.createElement("option");
+    o.value = String(i);
+    o.textContent = c ? c : "Column " + (i + 1);
+    key.appendChild(o);
+  });
+}
+
+function normalise(v) {
+  return el("case").value === "ignore" ? String(v).trim().toLowerCase() : String(v);
+}
+
+function run() {
+  el("error").textContent = "";
+  const text = el("input").value;
+  if (!text.trim()) { el("error").textContent = "Paste some CSV first."; return; }
+
+  delimUsed = currentDelimiter(text);
+  const rows = parseDelimited(text, delimUsed);
+  if (rows.length < 2) { el("error").textContent = "Need a header row and at least one data row."; return; }
+
+  header = rows[0];
+  const body = rows.slice(1);
+  const keySel = el("key");
+  const previous = keySel.value;
+  buildKeyOptions(header);
+  if (keySel.dataset.init !== "1") {
+    keySel.dataset.init = "1";
+    if (keySel.options.length > 1) keySel.value = "0";
+  } else if (previous && [...keySel.options].some(o => o.value === previous)) {
+    keySel.value = previous;
+  }
+
+  const keyIndex = keySel.value;
+  const seen = new Set();
+  keptRows = [header];
+  removedRows = [["Source row"].concat(header)];
+
+  body.forEach((r, i) => {
+    const sig = keyIndex === "all"
+      ? r.map(normalise).join("\u0001")
+      : normalise(r[Number(keyIndex)] == null ? "" : r[Number(keyIndex)]);
+    if (seen.has(sig)) removedRows.push([String(i + 2)].concat(r));
+    else { seen.add(sig); keptRows.push(r); }
+  });
+
+  const removedCount = removedRows.length - 1;
+  el("stats").innerHTML =
+    '<div class="stat"><b>' + (body.length) + '</b><span>data rows read</span></div>' +
+    '<div class="stat"><b>' + (keptRows.length - 1) + '</b><span>kept</span></div>' +
+    '<div class="stat"><b>' + removedCount + '</b><span>removed</span></div>';
+  el("kept").textContent = toCsv(keptRows.slice(0, 60), delimUsed) + (keptRows.length > 61 ? "\n… " + (keptRows.length - 61) + " more rows in the download" : "");
+  el("removed").textContent = removedCount ? toCsv(removedRows.slice(0, 60), delimUsed) + (removedRows.length > 61 ? "\n… " + (removedRows.length - 61) + " more rows in the download" : "") : "No duplicates found.";
+}
+
+el("run").addEventListener("click", run);
+
+el("file").addEventListener("change", (e) => {
+  const f = e.target.files && e.target.files[0];
+  if (!f) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    el("input").value = String(reader.result || "");
+    el("delim").value = "auto";
+    run();
+  };
+  reader.readAsText(f, "utf-8");
+});
+
+el("downloadKept").addEventListener("click", () => {
+  if (keptRows.length < 2) { el("error").textContent = "Run it first."; return; }
+  download("kept-rows.csv", toCsv(keptRows, delimUsed), "text/csv;charset=utf-8");
+});
+
+el("downloadRemoved").addEventListener("click", () => {
+  if (removedRows.length < 2) { el("error").textContent = "No removed rows to save."; return; }
+  download("removed-rows.csv", toCsv(removedRows, delimUsed), "text/csv;charset=utf-8");
+});
+</script>
+</body>
+</html>

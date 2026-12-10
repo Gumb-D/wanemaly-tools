@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Date format normaliser — in your browser</title>
+<meta name="description" content="Turn mixed DD/MM/YYYY, MM/DD/YYYY and YYYY-MM-DD into one format, and list what could not be parsed. Runs locally.">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="tool">
+  <p class="back"><a href="../index.html">Back to all tools</a></p>
+  <h1>Date format normaliser</h1>
+  <p class="cta"><a href="https://wanemaly.gumroad.com/l/ejbcsq" rel="noopener">Get the free KPI report template (Excel, pay what you want, <h1>Date format normaliser</h1> is fine)</a></p>
+  <p class="hint">Nothing is uploaded. Paste one date per line, or a CSV with a date column.</p>
+
+  <label class="field" for="input">Dates, one per line</label>
+  <textarea id="input" spellcheck="false" placeholder="12/03/2026&#10;2026-03-14&#10;15.03.2026&#10;not a date"></textarea>
+
+  <div class="row">
+    <div>
+      <label class="field" for="order" style="margin-top:0">For slash dates like 03/12/2026, read as</label>
+      <select id="order">
+        <option value="dmy">DD/MM/YYYY — day first (most of the world)</option>
+        <option value="mdy">MM/DD/YYYY — month first (US)</option>
+      </select>
+    </div>
+    <div>
+      <label class="field" for="target" style="margin-top:0">Output format</label>
+      <select id="target">
+        <option value="iso">YYYY-MM-DD</option>
+        <option value="dmy">DD/MM/YYYY</option>
+        <option value="mdy">MM/DD/YYYY</option>
+        <option value="long">14 March 2026</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="row">
+    <button id="run">Normalise</button>
+    <button id="download" class="secondary">Download as CSV</button>
+  </div>
+
+  <p class="hint">Two-digit years are read as 2000–2099. Anything ambiguous is listed instead of guessed: if you pick day-first, <code>03/25/2026</code> is still read as month-first because 25 cannot be a month.</p>
+  <p id="error" class="err"></p>
+
+  <div class="out">
+    <div class="stats" id="stats"></div>
+    <h2>Result</h2>
+    <pre id="result">Normalise to see the result.</pre>
+  </div>
+
+  <div class="promo">
+    <h2>Doing this every month, on a whole workbook?</h2>
+    <p>The cleaning audit template applies written rules like this one across a sheet and logs every changed cell — source row, rule, before and after — so the change is reviewable instead of invisible.</p>
+    <a href="https://wanemaly.gumroad.com/l/bjqqn" rel="noopener">Data cleaning audit template — $12</a>
+  </div>
+</div>
+<script src="../assets/tool.js"></script>
+<script>
+var toCsv = Toolkit.toCsv, el = Toolkit.el, download = Toolkit.download;
+
+const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+let outRows = [];
+
+function pad(n) { return String(n).padStart(2, "0"); }
+
+function expandYear(y) {
+  const n = Number(y);
+  if (String(y).length === 2) return n >= 70 ? 1900 + n : 2000 + n;
+  return n;
+}
+
+function parseOne(raw) {
+  const s = String(raw).trim();
+  if (!s) return null;
+
+  let m = s.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/);
+  if (m) return makeDate(+m[1], +m[2], +m[3]);
+
+  m = s.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})$/);
+  if (m) {
+    const a = +m[1], b = +m[2], y = expandYear(m[3]);
+    const order = el("order").value;
+    const dayFirst = makeDate(y, b, a);
+    const monthFirst = makeDate(y, a, b);
+    if (order === "mdy") {
+      if (a > 12 && b <= 12) return dayFirst;
+      return monthFirst || dayFirst;
+    }
+    if (b > 12 && a <= 12) return monthFirst;
+    return dayFirst || monthFirst;
+  }
+
+  m = s.match(/^(\d{1,2})\s+([A-Za-z]{3,})\s+(\d{2,4})$/);
+  if (m) {
+    const mi = monthIndex(m[2]);
+    if (mi < 0) return null;
+    return makeDate(expandYear(m[3]), mi + 1, +m[1]);
+  }
+
+  m = s.match(/^([A-Za-z]{3,})\s+(\d{1,2}),?\s+(\d{2,4})$/);
+  if (m) {
+    const mi = monthIndex(m[1]);
+    if (mi < 0) return null;
+    return makeDate(expandYear(m[3]), mi + 1, +m[2]);
+  }
+
+  return null;
+}
+
+function monthIndex(word) {
+  const w = String(word).toLowerCase().slice(0, 3);
+  return MONTHS.findIndex(mm => mm.toLowerCase().slice(0, 3) === w);
+}
+
+function makeDate(y, m, d) {
+  if (!(m >= 1 && m <= 12) || !(d >= 1 && d <= 31)) return null;
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d) return null;
+  return dt;
+}
+
+function format(dt) {
+  const y = dt.getUTCFullYear(), m = dt.getUTCMonth() + 1, d = dt.getUTCDate();
+  switch (el("target").value) {
+    case "iso": return y + "-" + pad(m) + "-" + pad(d);
+    case "dmy": return pad(d) + "/" + pad(m) + "/" + y;
+    case "mdy": return pad(m) + "/" + pad(d) + "/" + y;
+    default: return d + " " + MONTHS[m - 1] + " " + y;
+  }
+}
+
+function run() {
+  el("error").textContent = "";
+  const lines = el("input").value.split(/\r?\n/).map(s => s.trim()).filter(s => s.length);
+  if (!lines.length) { el("error").textContent = "Paste some dates first."; return; }
+
+  const rows = [["Source line", "Input", "Normalised", "Status"]];
+  let ok = 0, bad = 0;
+  lines.forEach((line, i) => {
+    const dt = parseOne(line);
+    if (dt) { ok++; rows.push([String(i + 1), line, format(dt), "parsed"]); }
+    else { bad++; rows.push([String(i + 1), line, "", "NOT PARSED — check the format"]); }
+  });
+  outRows = rows;
+
+  el("stats").innerHTML =
+    '<div class="stat"><b>' + ok + '</b><span>parsed</span></div>' +
+    '<div class="stat"><b>' + bad + '</b><span>not parsed</span></div>';
+  el("result").textContent = rows.slice(1, 61).map(r => r[1].padEnd(16) + " → " + (r[2] || r[3])).join("\n")
+    + (rows.length > 61 ? "\n… " + (rows.length - 61) + " more in the download" : "");
+}
+
+el("run").addEventListener("click", run);
+el("download").addEventListener("click", () => {
+  if (!outRows.length) { el("error").textContent = "Normalise first."; return; }
+  download("normalised-dates.csv", toCsv(outRows, ","), "text/csv;charset=utf-8");
+});
+</script>
+</body>
+</html>
