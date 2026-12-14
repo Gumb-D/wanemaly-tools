@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LHDN e-Invoice v4.8: The 27 Mandatory Fields Explained | WaneMaly</title>
+<meta name="description" content="The 27 mandatory fields in LHDN e-Invoice Guideline v4.8, grouped in the order you fill an invoice, with official sources.">
+<link rel="canonical" href="https://gumb-d.github.io/wanemaly-tools/guides/lhdn-einvoice-27-mandatory-fields.html">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="tool">
+<p class="back"><a href="../index.html">WaneMaly · free spreadsheet tools</a></p>
+<article>
+<h1>LHDN e-Invoice v4.8: The 27 Mandatory Fields Explained</h1>
+
+<p>Most e-Invoice failures are not integration failures. They are one missing field, on an invoice that then has to be cancelled and reissued. The LHDN e-Invoice Guideline version 4.8 states plainly that there are 55 medan data. Of those, twenty-seven must be present on every invoice you issue, eight are mandatory only where a condition applies, and twenty are optional.</p>
+
+<p>The point of learning the twenty-seven is not to memorise a list. It is to know which values you must be able to produce at the moment of submission, and which ones you can leave for later.</p>
+
+<h2>The source, and why the version number matters</h2>
+
+<p>The guideline is published under section 134A of the Income Tax Act 1967 and carries a publication date of 30 August 2026 on its cover as version 4.8. The field list sits in Lampiran 1 and runs from field 1 to field 55 with no gaps and no duplicates. A second appendix, Lampiran 2, covers fields required for the e-Invoice annex in cross-border and import or export situations; the guideline itself notes that those requirements will be updated from time to time, so treat that appendix as provisional.</p>
+
+<ul>
+<li>Guideline index page: <a href="https://www.hasil.gov.my/e-invois/rujukan-pelaksanaan-e-invois/garis-panduan/">hasil.gov.my/e-invois/rujukan-pelaksanaan-e-invois/garis-panduan/</a></li>
+<li>General guideline PDF, version 4.8: <a href="https://www.hasil.gov.my/wp-content/uploads/Garis-Panduan-e-Invois-LHDNM.pdf">hasil.gov.my/wp-content/uploads/Garis-Panduan-e-Invois-LHDNM.pdf</a></li>
+</ul>
+
+<p>One practical note: the guideline is written in Malay, with tags in square brackets beside each field name, such as Mandatori or Pilihan. The tagging is consistent, which makes the fifty-five fields countable rather than a matter of interpretation.</p>
+
+<h2>The twenty-seven, grouped the way an invoice is built</h2>
+
+<p>Reading the list in numerical order is not how anyone fills an invoice. Grouped by what they describe, the twenty-seven fall into five passes.</p>
+
+<h3>Pass one: the two parties</h3>
+
+<ul>
+<li>Supplier name (field 1) and buyer name (field 2).</li>
+<li>Supplier TIN (field 3) and buyer TIN (field 10).</li>
+<li>Supplier registration, identification or passport number (field 4) and the same for the buyer (field 11). For a business this is the BRN; for an individual it is the identification number or passport number.</li>
+</ul>
+
+<p>These five are the ones most often wrong on a first submission, because they must match LHDN's records rather than your own customer master. The buyer's TIN in particular is not something you control.</p>
+
+<h3>Pass two: what the supplier does</h3>
+
+<ul>
+<li>MSIC code of the supplier (field 8), a five-digit code describing your industry classification.</li>
+<li>Description of the supplier's business activity (field 9).</li>
+</ul>
+
+<p>Both belong to you, not to the transaction, so they should be stored once against your business profile rather than retyped on each invoice.</p>
+
+<h3>Pass three: contact details</h3>
+
+<ul>
+<li>Supplier address (field 14) and buyer address (field 15).</li>
+<li>Supplier telephone number (field 16) and buyer telephone number (field 17).</li>
+</ul>
+
+<p>The guideline describes addresses broadly as registered, business or residential, so the address does not have to be the registered office as long as it is a real address for the party.</p>
+
+<h3>Pass four: the invoice document itself</h3>
+
+<ul>
+<li>e-Invoice version (field 18).</li>
+<li>e-Invoice type (field 19), for example an invoice, a credit note or a debit note.</li>
+<li>e-Invoice code or number (field 20), the supplier's own document reference.</li>
+<li>e-Invoice date and time (field 22).</li>
+<li>Digital signature of the issuer (field 23).</li>
+<li>Currency code of the invoice (field 24).</li>
+</ul>
+
+<p>Two of these deserve attention. Field 23 is the digital signature, which is not a scanned image: the guideline describes a digital certificate, for example a .cer or .pfx file, used to verify the identity of the issuer, with the signature confirming that the submitted data belongs to a particular taxpayer. Field 22 is a date and a time, not a date alone.</p>
+
+<h3>Pass five: line items and totals</h3>
+
+<ul>
+<li>Classification of the product or service (field 28).</li>
+<li>Description of the product or service (field 29).</li>
+<li>Unit price (field 30).</li>
+<li>Tax type (field 31), for example sales tax or service tax.</li>
+<li>Tax amount (field 33).</li>
+<li>Subtotal, or Jumlah Kecil (field 36), being the amount of each item excluding tax, charges and discounts.</li>
+<li>Total excluding tax (field 37).</li>
+<li>Total including tax (field 38).</li>
+<li>Total amount payable (field 40).</li>
+</ul>
+
+<p>Fields 36 through 40 are distinct values, not interchangeable. Field 36 is the line level subtotal excluding tax, charges and discounts. Fields 37 and 38 are document totals before and after tax. Field 40 is the amount payable, which includes any rounding adjustment but expressly excludes any advance payment already made. Collapsing them into one number is a common shortcut and it will not survive a validation that compares them.</p>
+
+<h2>The eight conditional fields</h2>
+
+<p>These are mandatory only where the condition applies, which means you either have them or you do not.</p>
+
+<ul>
+<li>Supplier service tax registration number (field 5) and buyer service tax registration number (field 12): mandatory for service tax registrants, and expressly not applicable to parties who are not registered.</li>
+<li>Supplier tourism tax registration number (field 6): mandatory for tourism tax registrants.</li>
+<li>Original e-Invoice reference number (field 21): for documents that refer back to an earlier invoice, such as a credit or debit note.</li>
+<li>Currency exchange rate (field 25): where the invoice currency is not the functional currency.</li>
+<li>Tax rate (field 32): where a tax is applied.</li>
+<li>Tax exemption details (field 34) and tax exempted amount (field 35): where an exemption applies.</li>
+</ul>
+
+<p>Reading the guideline's own wording matters here. Field 5 and field 12 carry the tag Mandatori untuk pendaftar CJP, mandatory for service tax registrants, with a footnote stating that the field does not apply to a party not registered for service tax. That is a condition, not a recommendation.</p>
+
+<h2>The twenty optional fields are where a real invoice lives</h2>
+
+<p>The remaining twenty are optional in the guideline sense, but several are optional only in the sense that a plain invoice can survive without them.</p>
+
+<ul>
+<li>Contact and billing: supplier email (7), buyer email (13), billing frequency (26), billing period (27).</li>
+<li>Amounts and adjustments: net amount (39), rounding amount (41), total taxable amount per tax type (42), quantity (43), measurement (44), discount rate (45), discount amount (46), fee or charge rate (47), fee or charge amount (48).</li>
+<li>Payment: payment method (49), supplier bank account number (50), payment terms (51), advance payment amount (52), advance payment date (53), advance payment reference number (54), bill reference number (55).</li>
+</ul>
+
+<p>For a business that invoices monthly with varying quantities and occasional discounts, fields 43 through 48 do most of the work of making the invoice self-explanatory. Without them a line item is a description and a total.</p>
+
+<h2>The 72-hour window changes how you prepare</h2>
+
+<p>The guideline sets out that a buyer may request rejection of an e-Invoice within 72 hours of validation through the MyInvois portal, stating the reason including the incorrect information, and that the supplier may proceed with cancellation within the same 72 hours. After that window, cancellation is not permitted.</p>
+
+<p>The operational consequence is simple: the first three days after submission are your only cheap window to correct a mistake. A field checklist that catches a wrong TIN or a missing MSIC code before submission is worth more than any after-the-fact process, because there is no after-the-fact process once 72 hours have passed.</p>
+
+<h2>A short pre-submission routine</h2>
+
+<ul>
+<li>Confirm both TINs and both registration numbers against LHDN records, not your own master data.</li>
+<li>Confirm the MSIC code and business activity description are stored once at business level.</li>
+<li>Confirm the invoice date includes a time.</li>
+<li>Confirm the four total fields carry four different values where they legitimately differ.</li>
+<li>Confirm every conditional field is either correctly filled or correctly absent for this transaction.</li>
+</ul>
+
+<p>Not tax advice. Verify the current guideline version and the field list on hasil.gov.my before you submit.</p>
+
+<p>If a worksheet mapping every one of the fifty-five fields, tagged Mandatory, Conditional or Optional, with a column to tick off a draft invoice, would save you building that from the PDF, it is here: <a href="https://wanemaly.gumroad.com/l/dbjjjqk">wanemaly.gumroad.com/l/dbjjjqk</a></p>
+</article>
+</div>
+</body>
+</html>
