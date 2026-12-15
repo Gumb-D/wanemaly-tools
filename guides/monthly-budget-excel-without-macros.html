@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How I Track a Monthly Budget in Excel Without Macros | WaneMaly</title>
+<meta name="description" content="A three-sheet monthly budget in Excel or Google Sheets: one log, one budget, one summary. No macros, no bank link, formulas only.">
+<link rel="canonical" href="https://gumb-d.github.io/wanemaly-tools/guides/monthly-budget-excel-without-macros.html">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="tool">
+<p class="back"><a href="../index.html">WaneMaly · free spreadsheet tools</a></p>
+<h1>How I Track a Monthly Budget in Excel Without Macros</h1>
+
+<p>Most personal budgets I have seen are one of two things: a fresh spreadsheet every month, or a screenshot from a banking app. Both feel organised on the day they are made. Neither can answer the two questions that matter at the end of a month: which category went over, and is this month better or worse than the last one?</p>
+
+<p>The fix is not a smarter app. It is a structure that stays the same all year. What follows is the three-sheet layout I use: a transaction log, a category budget, and a summary. It needs no macros, no bank connection and no add-ins, and the same file opens with the same numbers in Excel and in Google Sheets.</p>
+
+<h2>Why no macros and no bank link</h2>
+
+<p>Macros look like the fast route, and they cause most of the trouble. A <code>.xlsm</code> file is blocked by many company mail servers and shared drives. On a new laptop the macros are often disabled by default. If the person you send it to cannot open it cleanly, the file has failed, however clever it is inside.</p>
+
+<p>Bank links have a different problem. You hand over an authorisation that is easy to give and tedious to withdraw, and when you change banks you start again.</p>
+
+<p>So the rule here is simple: plain formulas only, from the small set both Excel and Google Sheets support — <code>SUM</code>, <code>SUMIF</code>, <code>COUNTIF</code>, <code>IF</code>, <code>ROUND</code>, <code>SUMPRODUCT</code>. That covers everything a monthly budget needs.</p>
+
+<h2>Three sheets, one job each</h2>
+
+<p><strong>Transactions</strong> is the only place you type. Four columns: date, category, description, amount. One row per payment. Nothing else in the workbook asks you for a number.</p>
+
+<p><strong>Budget</strong> lists your categories and a monthly limit for each. You fill it once, and you can change a limit mid-year without breaking anything.</p>
+
+<p><strong>Summary</strong> contains no typed numbers at all. Every cell is a formula reading the other two sheets: totals per month, spend per category, budget used, and a status for each line.</p>
+
+<p>The important decision is separating input from calculation. If a cell can be typed into, it is an input; everything else is derived. That single rule removes the most common spreadsheet error, which is overwriting a formula with a number and not noticing for three months.</p>
+
+<p>A typical monthly category total looks like this:</p>
+
+<p><code>=SUMIF(Transactions!C:C, "Food", Transactions!D:D)</code></p>
+
+<p>For month-by-category totals, add the month as a second condition with <code>SUMIFS</code>, or keep a month column in the log and sum on that.</p>
+
+<h2>Savings are not spending</h2>
+
+<p>The most common mistake I see is recording the transfer to a savings account as an expense. The result is a budget that reports you spent everything you earned, and a savings habit that looks like waste.</p>
+
+<p>Give savings its own line — call it <code>Savings transfer</code> — and keep it out of the spending total. Your "budget used" figure then measures real consumption, and your savings figure sits next to it where you can see whether it actually happened. Both numbers mean something only when they are kept apart.</p>
+
+<h2>Status labels beat precision</h2>
+
+<p>You do not need to know that Food is at 103.7% of budget. You need to know whether to stop buying takeaway this week. Three labels are enough:</p>
+
+<ul><li><strong>On track</strong> — under 80% of the limit</li>
+<li><strong>Watch</strong> — between 80% and 100%</li>
+<li><strong>Over</strong> — above the limit</li>
+</ul>
+<p>Write the thresholds into the formula rather than relying on colour alone:</p>
+
+<p><code>=IF(F5>1, "Over", IF(F5>=0.8, "Watch", "On track"))</code></p>
+
+<p>More decimal places do not change the decision. A label does.</p>
+
+<h2>One summary page you can read in a minute</h2>
+
+<p>Set the Summary sheet to a single landscape page with gridlines off, so it prints cleanly or reads well as a screenshot. At the end of each month you only need three things from it: which categories are Over, whether the savings transfer happened, and how this month compares with the previous one.</p>
+
+<p>The only habit that has to survive the year is logging transactions. Everything else is automatic.</p>
+
+<h2>Common traps</h2>
+
+<ul><li><strong>Too many categories.</strong> Start with five to eight. After three months you will know which ones deserve to be split.</li>
+<li><strong>Annual bills in one month.</strong> Insurance or a yearly subscription will put that month permanently "Over", and you will start ignoring the warning. Spread these across twelve months with their own line.</li>
+<li><strong>Picking the "best month" from a single row.</strong> If your log has several rows per month, the largest single row is not the largest month. Sum each month first with <code>SUMIF</code>, then pick the highest total — otherwise you can end up crowning a month with lower overall spending.</li>
+<li><strong>No backup.</strong> Keep the file in a synced cloud folder, not only on one machine.</li>
+</ul>
+<h2>The whole method in one line</h2>
+
+<p>One place to type, one place to set limits, one page that does the arithmetic — and the same layout for all twelve months. That is what makes months comparable.</p>
+
+<p>A note on scope: this is a tool for recording and comparing your own spending, not financial or tax advice. Set the categories and limits around your own income and local rules.</p>
+
+<p>If you would rather start with the workbook already built this way: <a href="https://wanemaly.gumroad.com/l/olfot" rel="noopener">https://wanemaly.gumroad.com/l/olfot</a></p>
+</div>
+</body>
+</html>
