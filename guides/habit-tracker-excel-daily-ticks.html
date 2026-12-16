@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Habit Tracker in Excel or Google Sheets: Daily Ticks, Monthly Totals | WaneMaly</title>
+<meta name="description" content="Build a habit tracker in Excel or Google Sheets with daily x ticks and COUNTIFS monthly totals. No macros, three sheets, built-in checks.">
+<link rel="canonical" href="https://gumb-d.github.io/wanemaly-tools/guides/habit-tracker-excel-daily-ticks.html">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="tool">
+<p class="back"><a href="../index.html">WaneMaly · free spreadsheet tools</a></p>
+<h1>A Habit Tracker in Excel or Google Sheets: Daily Ticks, Automatic Monthly Totals</h1>
+<p>Most habit trackers fail in the same place: the monthly view. You tick boxes for three weeks, then someone has to count them, and that someone stops counting. The fix is to separate the place you tick from the place that counts, and let formulas do the counting.</p>
+<p>This guide shows a three-sheet layout that works the same in Excel and Google Sheets, with no macros and no add-ins.</p>
+<h2>Sheet 1: Habits</h2>
+<p>One row per habit, with a monthly target in days. For example: read 20 minutes, target 26 days; strength session, target 12 days. Keep it to six to eight habits. More than that and the daily sheet becomes a chore.</p>
+<h2>Sheet 2: Daily — the only place you type</h2>
+<p>One row per date for the whole year, one column per habit. You type a single lowercase <code>x</code> when a habit is done. Nothing else. Add a helper column with the month key, so later formulas can group by month:</p>
+<p><code>=TEXT(A5,"yyyy-mm")</code></p>
+<p>Two small settings make this sheet pleasant to use: data validation that only accepts <code>x</code>, and a conditional format that colours a cell green when it contains <code>x</code>. Freeze the date column and the header row so the grid stays readable on day 300.</p>
+<h2>Sheet 3: Monthly — formulas only</h2>
+<p>One row per month, one column per habit, and every cell is a count:</p>
+<p><code>=COUNTIFS(Daily!$B$5:$B$369,$A5,Daily!C$5:C$369,"x")</code></p>
+<p>Column B on the Daily sheet is the month key; column C onwards holds the ticks. Copy the formula across and down and the whole year fills itself. Add a completion rate per month by dividing the total ticks by the sum of monthly targets.</p>
+<h2>Why ticks beat typed numbers</h2>
+<p>Many templates ask you to type "22" for "days completed this month". That forces you to count, and counting is exactly the step people skip. A tick takes one keystroke at the moment the habit happens, and the count is always right because nobody calculated it by hand.</p>
+<h2>Checks that keep the numbers honest</h2>
+<ul>
+<li>Monthly totals should equal the total number of <code>x</code> marks on the Daily sheet: <code>=IF(SUM(Monthly!K5:K16)=COUNTIF(Daily!C5:J369,"x"),"OK","MISMATCH")</code>.</li>
+<li>The Daily sheet should have exactly one row per day of the year: 365, or 366 in a leap year.</li>
+<li>The best and weakest month should be picked from the monthly totals, never from a single day or a single habit column.</li>
+</ul>
+<h2>Common traps</h2>
+<ul>
+<li>Targets set to every single day. Use a realistic number of days per month, or a 90% month will feel like failure.</li>
+<li>Using capital X in some cells and lowercase in others. <code>COUNTIFS</code> is not case-sensitive in Excel, but mixing symbols such as ✓ and x will break the count; data validation prevents this.</li>
+<li>Deleting a habit column mid-year. Rename it instead, so earlier months keep their history.</li>
+</ul>
+<h2>The whole method</h2>
+<p>Tick daily, count monthly, check the totals once. That is enough structure to see which habits actually stuck over a year, and it needs nothing beyond a spreadsheet.</p>
+<p>If you would rather start with the workbook already built this way, in three colour versions: <a href="https://wanemaly.gumroad.com/l/xwxjt" rel="noopener">WaneMaly Habit Tracker</a>.</p>
+</div>
+</body>
+</html>
